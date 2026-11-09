@@ -4,12 +4,12 @@
 
 package frc.robot;
 
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
@@ -31,7 +31,7 @@ public class RobotContainer {
 
     private final CommandXboxController driverController = new CommandXboxController(DriverStationConstants.DRIVER_CONTROLLER_PORT);
 
-    private final SendableChooser<Command> sendableChooser = new SendableChooser<>();
+    private final Selectable<Command> sendableChooser = new Selectable<>();
 
     public RobotContainer() {
         configureBindings();
@@ -45,7 +45,7 @@ public class RobotContainer {
             () -> -MathUtil.applyDeadband(driverController.getRightX(), DriverStationConstants.DRIVER_CONTROLLER_RIGHT_DEADBAND)
         ));
 
-        driverController.start().onTrue(swerveSubsystem.zeroGyroCommand());
+        driverController.menu().onTrue(swerveSubsystem.zeroGyroCommand());
         driverController.a().whileTrue(swerveSubsystem.alignCommand(VisionConstants.OUTPOST_POSE_SUPPLIER));
         driverController.rightTrigger().whileTrue(swerveSubsystem.aimCommand(
             VisionConstants.HUB_POSE_SUPPLIER,
@@ -55,8 +55,8 @@ public class RobotContainer {
     }
 
     private void configureAutonomous() {
-        sendableChooser.setDefaultOption("Default", new PathPlannerAuto("DEFAULT"));
-        SmartDashboard.putData("Auto Chooser", sendableChooser);
+        sendableChooser.addDefault("Default", new PathPlannerAuto("DEFAULT"));
+        Telemetry.log("Auto Chooser", sendableChooser);
     }
 
     public Command getAutonomousCommand() {

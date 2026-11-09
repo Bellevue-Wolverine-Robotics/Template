@@ -3,25 +3,24 @@ package frc.robot.constants;
 import java.util.List;
 import java.util.function.Supplier;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
+import org.wpilib.driverstation.Alliance;
 
-import edu.wpi.first.units.measure.*;
-import static edu.wpi.first.units.Units.*;
+import org.wpilib.units.measure.*;
+import static org.wpilib.units.Units.*;
 
 public class VisionConstants {
     public static class CameraProperties {
@@ -114,12 +113,11 @@ public class VisionConstants {
     public static final int SIMULATION_CAMERA_LATENCY_MS = 100;
     public static final int SIMULATION_CAMERA_LATENCY_STD_DEV_MS = 30;
 
-    public static final AprilTagFieldLayout TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
-    private static final Pose3d ORIGIN_POSE = TAG_LAYOUT.getOrigin();
+    public static final Field FIELD = Fields.FRC_2026_REBUILT_WELDED.loadField();
 
     private static final Pose2d getAllianceSpecificTagPose(int redTagId, int blueTagId, Transform2d transform) {
-        boolean isRed = DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
-        Pose2d tagPose = TAG_LAYOUT.getTagPose(isRed ? redTagId : blueTagId).orElse(ORIGIN_POSE).toPose2d();
+        boolean isRed = MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
+        Pose2d tagPose = FIELD.getTagPose(isRed ? redTagId : blueTagId).orElse(FIELD.getOrigin()).toPose2d();
         return tagPose.transformBy(transform);
     }
 

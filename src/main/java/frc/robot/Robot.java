@@ -4,16 +4,16 @@
 
 package frc.robot;
 
-import edu.wpi.first.epilogue.Epilogue;
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.net.WebServer;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Filesystem;
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.epilogue.Epilogue;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.net.WebServer;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.system.Filesystem;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
@@ -25,7 +25,7 @@ public class Robot extends TimedRobot {
         m_robotContainer = new RobotContainer();
 
         Epilogue.bind(this);
-        SmartDashboard.putData(CommandScheduler.getInstance());
+        Telemetry.log("Scheduler", CommandScheduler.getInstance());
         WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
         DataLogManager.start();
         DriverStation.startDataLog(DataLogManager.getLog());
@@ -74,13 +74,13 @@ public class Robot extends TimedRobot {
     public void teleopExit() {}
 
     @Override
-    public void testInit() {
+    public void utilityInit() {
         CommandScheduler.getInstance().cancelAll();
     }
 
     @Override
-    public void testPeriodic() {}
+    public void utilityPeriodic() {}
 
     @Override
-    public void testExit() {}
+    public void utilityExit() {}
 }

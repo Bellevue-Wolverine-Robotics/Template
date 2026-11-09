@@ -1,11 +1,11 @@
 package frc.robot.constants;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 
-import edu.wpi.first.units.measure.*;
-import static edu.wpi.first.units.Units.*;
+import org.wpilib.units.measure.*;
+import static org.wpilib.units.Units.*;
 
 public class AlignmentConstants {
     public static final double TRANSLATIONAL_PID_KP = 5.0;

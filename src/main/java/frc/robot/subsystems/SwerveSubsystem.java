@@ -1,20 +1,23 @@
 package frc.robot.subsystems;
 
-import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.system.Notifier;
+import org.wpilib.system.RobotController;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.TunableBoolean;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
 
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -35,7 +38,7 @@ import frc.robot.commands.AimPoseCommand;
 import frc.robot.commands.AlignPoseCommand;
 import frc.robot.constants.SwerveConstants;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 public class SwerveSubsystem extends SubsystemBase {
     private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> drivetrain = new SwerveDrivetrain<>(
@@ -50,11 +53,14 @@ public class SwerveSubsystem extends SubsystemBase {
     );
 
     private final SwerveRequest.FieldCentric fieldCentricRequest = new SwerveRequest.FieldCentric();
-    private final SwerveRequest.ApplyFieldSpeeds fieldSpeedsRequest = new SwerveRequest.ApplyFieldSpeeds();
-    private final SwerveRequest.ApplyRobotSpeeds robotSpeedsRequest = new SwerveRequest.ApplyRobotSpeeds();
+    private final SwerveRequest.ApplyFieldVelocity fieldVelocityRequest = new SwerveRequest.ApplyFieldVelocity();
+    private final SwerveRequest.ApplyRobotVelocity robotVelocityRequest = new SwerveRequest.ApplyRobotVelocity();
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
 
+    @Logged(name = "Field")
     private final Field2d field = new Field2d();
+
+    private final TunableBoolean useVision = Tunables.addBoolean("Use Vision", true);
 
     private final LEDSubsystem ledSubsystem;
     private final VisionSubsystem visionSubsystem;
@@ -71,28 +77,24 @@ public class SwerveSubsystem extends SubsystemBase {
                 this::getPosition,
                 drivetrain::resetPose,
                 this::getVelocity,
-                (speeds, feedforwards) -> drivetrain.setControl(
-                    robotSpeedsRequest.withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
-                        .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                        .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+                (velocity, feedforward) -> drivetrain.setControl(
+                    robotVelocityRequest.withVelocity(velocity.discretize(0.020))
+                        .withWheelForceFeedforwardsX(feedforward.robotRelativeForcesXNewtons())
+                        .withWheelForceFeedforwardsY(feedforward.robotRelativeForcesYNewtons())
                 ),
                 new PPHolonomicDriveController(
                     SwerveConstants.PATHPLANNER_TRANSLATIONAL_PID,
                     SwerveConstants.PATHPLANNER_ROTATIONAL_PID
                 ),
                 config,
-                () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
+                () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
                 this
             );
         } catch (Exception e) {
-            DriverStation.reportError("Failed to initialize PathPlanner", e.getStackTrace());
+            DriverStationErrors.reportError("Failed to initialize PathPlanner", e.getStackTrace());
         }
 
-        SmartDashboard.putBoolean("Use Vision", true);
-
-        // --- ELASTIC FIELD FIX ---
-        // Forces WPILib to tag the Field2d object correctly for dashboards
-        SmartDashboard.putData("Field", field);
+        Telemetry.log("Field", field);
 
         if (Robot.isSimulation()) {
             @SuppressWarnings("resource")
@@ -111,41 +113,43 @@ public class SwerveSubsystem extends SubsystemBase {
     }
 
     @Logged(name = "Velocity")
-    public ChassisSpeeds getVelocity() {
-        return drivetrain.getState().Speeds;
+    public ChassisVelocities getVelocity() {
+        return drivetrain.getState().Velocity;
     }
 
     @Logged(name = "Measured States")
-    public SwerveModuleState[] getMeasuredStates() {
-        return drivetrain.getState().ModuleStates;
+    public SwerveModuleVelocity[] getMeasuredStates() {
+        return drivetrain.getState().ModuleVelocities;
     }
 
     @Logged(name = "Target States")
-    public SwerveModuleState[] getTargetStates() {
+    public SwerveModuleVelocity[] getTargetStates() {
         return drivetrain.getState().ModuleTargets;
     }
 
-
     @Logged(name = "Widget")
-    public Sendable getWidget() {
-        return new Sendable() {
+    public TelemetryLoggable getWidget() {
+        return new TelemetryLoggable() {
             @Override
-            public void initSendable(SendableBuilder builder) {
-                builder.setSmartDashboardType("SwerveDrive");
+            public String getTelemetryType() {
+                return "SwerveDrive";
+            }
 
-                builder.addDoubleProperty("Front Left Angle", () -> drivetrain.getState().ModuleStates[0].angle.getRadians(), null);
-                builder.addDoubleProperty("Front Left Velocity", () -> drivetrain.getState().ModuleStates[0].speedMetersPerSecond, null);
+            @Override
+            public void logTo(TelemetryTable table) {
+                table.log("Front Left Angle", drivetrain.getState().ModuleVelocities[0].angle.getRadians());
+                table.log("Front Left Velocity", drivetrain.getState().ModuleVelocities[0].velocity);
 
-                builder.addDoubleProperty("Front Right Angle", () -> drivetrain.getState().ModuleStates[1].angle.getRadians(), null);
-                builder.addDoubleProperty("Front Right Velocity", () -> drivetrain.getState().ModuleStates[1].speedMetersPerSecond, null);
+                table.log("Front Right Angle", drivetrain.getState().ModuleVelocities[1].angle.getRadians());
+                table.log("Front Right Velocity", drivetrain.getState().ModuleVelocities[1].velocity);
 
-                builder.addDoubleProperty("Back Left Angle", () -> drivetrain.getState().ModuleStates[2].angle.getRadians(), null);
-                builder.addDoubleProperty("Back Left Velocity", () -> drivetrain.getState().ModuleStates[2].speedMetersPerSecond, null);
+                table.log("Back Left Angle", drivetrain.getState().ModuleVelocities[2].angle.getRadians());
+                table.log("Back Left Velocity", drivetrain.getState().ModuleVelocities[2].velocity);
 
-                builder.addDoubleProperty("Back Right Angle", () -> drivetrain.getState().ModuleStates[3].angle.getRadians(), null);
-                builder.addDoubleProperty("Back Right Velocity", () -> drivetrain.getState().ModuleStates[3].speedMetersPerSecond, null);
+                table.log("Back Right Angle", drivetrain.getState().ModuleVelocities[3].angle.getRadians());
+                table.log("Back Right Velocity", drivetrain.getState().ModuleVelocities[3].velocity);
 
-                builder.addDoubleProperty("Robot Angle", () -> drivetrain.getState().Pose.getRotation().getRadians(), null);
+                table.log("Robot Angle", drivetrain.getState().Pose.getRotation().getRadians());
             }
         };
     }
@@ -154,15 +158,15 @@ public class SwerveSubsystem extends SubsystemBase {
         return input.getAsDouble() * SwerveConstants.MAXIMUM_TRANSLATIONAL_VELOCITY.in(MetersPerSecond);
     }
 
-    public void driveRobotCentric(ChassisSpeeds velocity) {
-        drivetrain.setControl(robotSpeedsRequest.withSpeeds(velocity));
+    public void driveRobotCentric(ChassisVelocities velocity) {
+        drivetrain.setControl(robotVelocityRequest.withVelocity(velocity));
     }
 
-    public void driveFieldCentric(ChassisSpeeds velocity) {
+    public void driveFieldCentric(ChassisVelocities velocity) {
         drivetrain.setControl(
-            fieldSpeedsRequest
+            fieldVelocityRequest
                 .withForwardPerspective(ForwardPerspectiveValue.OperatorPerspective)
-                .withSpeeds(velocity)
+                .withVelocity(velocity)
         );
     }
 
@@ -171,12 +175,13 @@ public class SwerveSubsystem extends SubsystemBase {
     }
 
     public Command driveCommand(DoubleSupplier x, DoubleSupplier y, DoubleSupplier theta) {
-        return run(() -> drivetrain.setControl(
+        return run(() -> {
+            drivetrain.setControl(
             fieldCentricRequest
                 .withVelocityX(scaleTranslationalDutyCycle(x))
                 .withVelocityY(scaleTranslationalDutyCycle(y))
                 .withRotationalRate(theta.getAsDouble() * SwerveConstants.MAXIMUM_ANGULAR_VELOCITY.in(RadiansPerSecond))
-        )).withName("Field Centric Drive");
+            );}).withName("Field Centric Drive");
     }
 
     public Command aimCommand(Supplier<Pose2d> target, DoubleSupplier x, DoubleSupplier y) {
@@ -193,13 +198,13 @@ public class SwerveSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        DriverStation.getAlliance().ifPresent(
-            allianceColor -> drivetrain.setOperatorPerspectiveForward(
-                allianceColor == Alliance.Red ? Rotation2d.k180deg : Rotation2d.kZero
+        MatchState.getAlliance().ifPresent(
+            allianceColor -> drivetrain.setOperatorForwardDirection(
+                allianceColor == Alliance.RED ? Rotation2d.fromDegrees(180.0) : Rotation2d.ZERO
             )
         );
 
-        if (SmartDashboard.getBoolean("Use Vision", true)) {
+        if (useVision.get()) {
             List<VisionSubsystem.PoseEstimate> estimates = visionSubsystem.getEstimates();
 
             for (VisionSubsystem.PoseEstimate estimate : estimates) {

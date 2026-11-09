@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.command2.SubsystemBase;
 
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
@@ -25,7 +25,7 @@ import org.photonvision.targeting.PhotonTrackedTarget;
 import frc.robot.Robot;
 import frc.robot.constants.VisionConstants;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 public class VisionSubsystem extends SubsystemBase {
     private static class Camera {
@@ -37,7 +37,7 @@ public class VisionSubsystem extends SubsystemBase {
         public Camera(VisionConstants.CameraProperties properties) {
             this.properties = properties;
             photonCamera = new PhotonCamera(properties.name);
-            photonPoseEstimator = new PhotonPoseEstimator(VisionConstants.TAG_LAYOUT, properties.robotToCamera);
+            photonPoseEstimator = new PhotonPoseEstimator(VisionConstants.FIELD, properties.robotToCamera);
         }
 
         /**
@@ -174,7 +174,7 @@ public class VisionSubsystem extends SubsystemBase {
 
         if (Robot.isSimulation()) {
             visionSim = new VisionSystemSim("main");
-            visionSim.addAprilTags(VisionConstants.TAG_LAYOUT);
+            visionSim.addAprilTags(VisionConstants.FIELD);
 
             for (Camera camera: cameras) {
                 camera.setupSimulation(visionSim);

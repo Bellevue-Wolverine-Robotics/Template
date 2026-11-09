@@ -3,16 +3,16 @@ package frc.robot.commands;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.command2.Command;
 import frc.robot.constants.AimingConstants;
 import frc.robot.subsystems.LEDSubsystem;
 import frc.robot.subsystems.SwerveSubsystem;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 public class AimPoseCommand extends Command {
     private final PIDController thetaController = new PIDController(
@@ -57,14 +57,14 @@ public class AimPoseCommand extends Command {
         Translation2d difference = target.get().getTranslation().minus(currentPosition.getTranslation());
 
         double currentHeading = currentPosition.getRotation().getRadians();
-        double desiredHeading = difference.getAngle().getRadians();
+        double desiredHeading = difference.getAngle().orElse(currentPosition.getRotation()).getRadians();
         double thetaVelocity = thetaController.calculate(currentHeading, desiredHeading);
 
         if (thetaController.atSetpoint() && x.getAsDouble() == 0 && y.getAsDouble() == 0) {
             swerveSubsystem.brake();
         } else {
             swerveSubsystem.driveFieldCentric(
-                new ChassisSpeeds(
+                new ChassisVelocities(
                     swerveSubsystem.scaleTranslationalDutyCycle(x),
                     swerveSubsystem.scaleTranslationalDutyCycle(y),
                     thetaVelocity

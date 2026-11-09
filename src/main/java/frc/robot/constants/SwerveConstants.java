@@ -16,13 +16,15 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
 import com.pathplanner.lib.config.PIDConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
-import edu.wpi.first.units.measure.*;
-import static edu.wpi.first.units.Units.*;
+import org.wpilib.units.measure.*;
+import static org.wpilib.units.Units.*;
+
+import org.wpilib.hardware.bus.CANPort;
 
 public class SwerveConstants {
     private static final LinearVelocity VELOCITY_AT_12_VOLTS = MetersPerSecond.of(4.54);
@@ -93,7 +95,7 @@ public class SwerveConstants {
 
     // CAN bus that the devices are located on;
     // All swerve devices must share the same CAN bus
-    public static final CANBus kCANBus = new CANBus("canivore", "./logs/example.hoot");
+    public static final CANBus CAN_BUS = new CANBus(CANPort.CAN_S0);
 
     // Every 1 rotation of the azimuth results in COUPLE_RATIO drive motor turns;
     // This may need to be tuned to your individual robot
@@ -116,7 +118,7 @@ public class SwerveConstants {
     private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.2);
 
     public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
-            .withCANBusName(kCANBus.getName())
+            .withNetwork(CAN_BUS)
             .withPigeon2Id(PIGEON_ID)
             .withPigeon2Configs(PIGEON_CONFIGS);
 

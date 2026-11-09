@@ -1,15 +1,15 @@
 package frc.robot.subsystems;
 
-import edu.wpi.first.wpilibj.AddressableLED;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.LEDPattern;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.util.Color;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.constants.LEDConstants;
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.epilogue.Logged;
+import org.wpilib.epilogue.Logged;
 
 public class LEDSubsystem extends SubsystemBase {
     private final AddressableLED led;
@@ -19,12 +19,11 @@ public class LEDSubsystem extends SubsystemBase {
     private boolean aligning = false;
 
     public LEDSubsystem() {
-        led = new AddressableLED(LEDConstants.PWM_PORT);
+        led = new AddressableLED(LEDConstants.SMART_IO_PORT);
         ledBuffer = new AddressableLEDBuffer(LEDConstants.LENGTH);
 
         led.setLength(ledBuffer.getLength());
         led.setData(ledBuffer);
-        led.start();
     }
 
     public void setAligning(boolean aligning) {
@@ -37,19 +36,19 @@ public class LEDSubsystem extends SubsystemBase {
     }
 
     private void setBlueYellow() {
-        LEDPattern gradient = LEDPattern.gradient(LEDPattern.GradientType.kContinuous, Color.kYellow, Color.kBlue);
+        LEDPattern gradient = LEDPattern.gradient(LEDPattern.GradientType.CONTINUOUS, Color.YELLOW, Color.BLUE);
         gradient.applyTo(ledBuffer);
         led.setData(ledBuffer);
     }
 
     @Override
     public void periodic() {
-        if (DriverStation.isDisabled()) {
+        if (RobotState.isDisabled()) {
             setBlueYellow();
             return;
         }
 
-        LEDPattern basePattern = LEDPattern.solid(Color.kGreen);
+        LEDPattern basePattern = LEDPattern.solid(Color.GREEN);
 
         if (aligning) {
             setPattern(basePattern.blink(Seconds.of(0.5)));

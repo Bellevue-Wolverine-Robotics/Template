@@ -63,12 +63,13 @@ public class AimPoseCommand extends Command {
         if (thetaController.atSetpoint() && x.getAsDouble() == 0 && y.getAsDouble() == 0) {
             swerveSubsystem.brake();
         } else {
-            swerveSubsystem.driveFieldCentric(
+            swerveSubsystem.drive(
                 new ChassisVelocities(
                     swerveSubsystem.scaleTranslationalDutyCycle(x),
                     swerveSubsystem.scaleTranslationalDutyCycle(y),
                     thetaVelocity
-                )
+                ),
+                true
             );
         }
     }

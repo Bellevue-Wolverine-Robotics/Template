@@ -6,6 +6,7 @@ import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.controller.ProfiledPIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.system.Timer;
@@ -67,6 +68,11 @@ public class AlignPoseCommand extends Command {
         this.ledSubsystem = ledSubsystem;
         this.target = target;
 
+        xController.setTolerance(AlignmentConstants.TRANSLATIONAL_TOLERANCE.in(Meters));
+        yController.setTolerance(AlignmentConstants.TRANSLATIONAL_TOLERANCE.in(Meters));
+        thetaController.setTolerance(AlignmentConstants.ROTATIONAL_TOLERANCE.in(Radians));
+        thetaController.enableContinuousInput(-Math.PI, Math.PI);
+
         addRequirements(swerveSubsystem);
     }
 
@@ -74,9 +80,14 @@ public class AlignPoseCommand extends Command {
     public void initialize() {
         startPosition = swerveSubsystem.getPosition();
         endPosition = target.get();
-        direction = endPosition.getRotation().minus(startPosition.getRotation());
 
-        double totalDistance = endPosition.getTranslation().minus(startPosition.getTranslation()).getNorm();
+        Translation2d difference = endPosition.getTranslation().minus(
+            startPosition.getTranslation()
+        );
+
+        direction = difference.getAngle().orElse(Rotation2d.ZERO);
+
+        double totalDistance = difference.getNorm();
         ChassisVelocities currentVelocity = swerveSubsystem.getVelocity();
 
         initialState = new TrapezoidProfile.State(0.0, 0.0);
@@ -99,12 +110,19 @@ public class AlignPoseCommand extends Command {
         Pose2d currentPosition = swerveSubsystem.getPosition();
         TrapezoidProfile.State targetState = translationalProfile.calculate(timer.get(), initialState, finalState);
 
-        swerveSubsystem.driveRobotCentric(
+        swerveSubsystem.drive(
             new ChassisVelocities(
-                xController.calculate(currentPosition.getX(), targetState.position * Math.cos(direction.getRadians())),
-                xController.calculate(currentPosition.getY(), targetState.position * Math.cos(direction.getRadians())),
+                xController.calculate(
+                    currentPosition.getX(),
+                    startPosition.getX() + targetState.position * direction.getCos()
+                ),
+                yController.calculate(
+                    currentPosition.getY(),
+                    startPosition.getY() + targetState.position * direction.getSin()
+                ),
                 thetaController.calculate(currentPosition.getRotation().getRadians(), endPosition.getRotation().getRadians())
-            )
+            ),
+            false
         );
     }
 

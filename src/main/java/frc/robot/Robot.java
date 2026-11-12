@@ -10,22 +10,24 @@ import org.wpilib.net.WebServer;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.system.Filesystem;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.framework.TimedRobot;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 
 public class Robot extends TimedRobot {
-    private Command m_autonomousCommand;
+    private Command autonomousCommand;
 
     @Logged(name = "Robot Container")
-    private final RobotContainer m_robotContainer;
+    private final RobotContainer robotContainer;
+
+    @Logged(name = "Scheduler")
+    private final CommandScheduler commandScheduler;
 
     public Robot() {
-        m_robotContainer = new RobotContainer();
+        robotContainer = new RobotContainer();
+        commandScheduler = CommandScheduler.getInstance();
 
         Epilogue.bind(this);
-        Telemetry.log("Scheduler", CommandScheduler.getInstance());
         WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
         DataLogManager.start();
         DriverStation.startDataLog(DataLogManager.getLog());
@@ -33,7 +35,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void robotPeriodic() {
-        CommandScheduler.getInstance().run();
+        commandScheduler.run();
     }
 
     @Override
@@ -47,10 +49,10 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
-        m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+       autonomousCommand = robotContainer.getAutonomousCommand();
 
-        if (m_autonomousCommand != null) {
-            CommandScheduler.getInstance().schedule(m_autonomousCommand);
+        if (autonomousCommand != null) {
+            commandScheduler.schedule(autonomousCommand);
         }
     }
 
@@ -62,8 +64,8 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
-        if (m_autonomousCommand != null) {
-            m_autonomousCommand.cancel();
+        if (autonomousCommand != null) {
+            autonomousCommand.cancel();
         }
     }
 
@@ -75,7 +77,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void utilityInit() {
-        CommandScheduler.getInstance().cancelAll();
+        commandScheduler.cancelAll();
     }
 
     @Override

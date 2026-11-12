@@ -147,9 +147,9 @@ public class SwerveConstants {
 
 
     // Front Left
-    private static final int FRONT_LEFT_DRIVE_MOTOR_ID = 3;
-    private static final int FRONT_LEFT_STEER_MOTOR_ID = 2;
-    private static final int FRONT_LEFT_ENCODER_ID = 1;
+    private static final int FRONT_LEFT_DRIVE_MOTOR_ID = 10;
+    private static final int FRONT_LEFT_STEER_MOTOR_ID = 11;
+    private static final int FRONT_LEFT_ENCODER_ID = 12;
     private static final Angle FRONT_LEFT_ENCODER_OFFSET = Rotations.of(0.15234375);
     private static final boolean FRONT_LEFT_STEER_MOTOR_INVERTED = true;
     private static final boolean FRONT_LEFT_ENCODER_INVERTED = false;
@@ -158,9 +158,9 @@ public class SwerveConstants {
     private static final Distance FRONT_LEFT_Y_POS = Inches.of(10.0);
 
     // Front Right
-    private static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 1;
-    private static final int FRONT_RIGHT_STEER_MOTOR_ID = 0;
-    private static final int FRONT_RIGHT_ENCODER_ID = 0;
+    private static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 7;
+    private static final int FRONT_RIGHT_STEER_MOTOR_ID = 8;
+    private static final int FRONT_RIGHT_ENCODER_ID = 9;
     private static final Angle FRONT_RIGHT_ENCODER_OFFSET = Rotations.of(-0.4873046875);
     private static final boolean FRONT_RIGHT_STEER_MOTOR_INVERTED = true;
     private static final boolean FRONT_RIGHT_ENCODER_INVERTED = false;
@@ -169,9 +169,9 @@ public class SwerveConstants {
     private static final Distance FRONT_RIGHT_Y_POS = Inches.of(-10.0);
 
     // Back Left
-    private static final int BACK_LEFT_DRIVE_MOTOR_ID = 7;
-    private static final int BACK_LEFT_STEER_MOTOR_ID = 6;
-    private static final int BACK_LEFT_ENCODER_ID = 3;
+    private static final int BACK_LEFT_DRIVE_MOTOR_ID = 4;
+    private static final int BACK_LEFT_STEER_MOTOR_ID = 5;
+    private static final int BACK_LEFT_ENCODER_ID = 6;
     private static final Angle BACK_LEFT_ENCODER_OFFSET = Rotations.of(-0.219482421875);
     private static final boolean BACK_LEFT_STEER_MOTOR_INVERTED = true;
     private static final boolean BACK_LEFT_ENCODER_INVERTED = false;
@@ -180,9 +180,9 @@ public class SwerveConstants {
     private static final Distance BACK_LEFT_Y_POS = Inches.of(10.0);
 
     // Back Right
-    private static final int BACK_RIGHT_DRIVE_MOTOR_ID = 5;
-    private static final int BACK_RIGHT_STEER_MOTOR_ID = 4;
-    private static final int BACK_RIGHT_ENCODER_ID = 2;
+    private static final int BACK_RIGHT_DRIVE_MOTOR_ID = 1;
+    private static final int BACK_RIGHT_STEER_MOTOR_ID = 2;
+    private static final int BACK_RIGHT_ENCODER_ID = 3;
     private static final Angle BACK_RIGHT_ENCODER_OFFSET = Rotations.of(0.17236328125);
     private static final boolean BACK_RIGHT_STEER_MOTOR_INVERTED = true;
     private static final boolean BACK_RIGHT_ENCODER_INVERTED = false;

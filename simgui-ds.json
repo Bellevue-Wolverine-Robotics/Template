@@ -1,41 +1,29 @@
 {
   "Display": {"window": {"visible": false}},
   "Keyboard 0 Settings": {"window": {"visible": true}},
+  "System Joysticks": {"window": {"visible": false}},
   "keyboardJoysticks": [{
     "axisConfig": [{
-      "decKey": 564,
-      "incKey": 568
-    }, {"decKey": 549}, {
-      "decKey": 514,
-      "decayRate": 0,
-      "incKey": 513,
-      "keyRate": 0.01
-    }, {"decKey": 515}, {}, {"incKey": 546}],
-    "axisCount": 6,
-    "buttonCount": 11,
-    "buttonKeys": [571, 569, 548, 567, 547, 559, 558, 570, 566, 554, 560],
-    "povConfig": [{
-      "keyDown": 614,
-      "keyDownLeft": 613,
-      "keyDownRight": 615,
-      "keyLeft": 616,
-      "keyRight": 618,
-      "keyUp": 620,
-      "keyUpLeft": 619,
-      "keyUpRight": 621
-    }],
+      "decKey": 546,
+      "incKey": 549
+    }, {
+      "decKey": 568,
+      "incKey": 564
+    }, {
+      "decKey": 513,
+      "incKey": 514
+    }, {}, {}, {"incKey": 515}],
+    "axisCount": 7,
+    "buttonCount": 7,
+    "buttonKeys": [571, -1, -1, -1, -1, -1, 563, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1],
     "povCount": 1
   }, {
-    "axisConfig": [{
-      "decKey": 555,
-      "incKey": 557
-    }, {"incKey": 556}],
+    "axisConfig": [{}, {"incKey": 556}],
     "axisCount": 2,
     "buttonCount": 4,
     "buttonKeys": [-1, 597, 599, 600],
     "povCount": 0
   }, {
-    "axisConfig": [{}, {"incKey": 516}],
     "axisCount": 2,
     "buttonCount": 6,
     "buttonKeys": [521, 519, 517, 522, 520, 518],

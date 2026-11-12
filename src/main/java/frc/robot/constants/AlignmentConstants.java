@@ -1,9 +1,5 @@
 package frc.robot.constants;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-
 import org.wpilib.units.measure.*;
 import static org.wpilib.units.Units.*;
 
@@ -22,11 +18,6 @@ public class AlignmentConstants {
     public static final LinearVelocity MAXIMUM_TRANSLATIONAL_VELOCITY = MetersPerSecond.of(4.0);
     public static final LinearAcceleration MAXIMUM_TRANSLATIONAL_ACCELERATION  = MetersPerSecondPerSecond.of(2.0);
 
-    public static final Distance MINIMUM_TRAJECTORY_DISTANCE = Meters.of(0.5);
-    public static final LinearVelocity STARTING_VELOCITY_TOLERANCE = MetersPerSecond.of(0.1);
-
-    public static final Pose2d POSITION_TOLERANCE = new Pose2d(
-        new Translation2d(Inches.of(1.0), Inches.of(1.0)),
-        new Rotation2d(Degrees.of(5.0))
-    );
+    public static final Distance TRANSLATIONAL_TOLERANCE = Inches.of(1.0);
+    public static final Angle ROTATIONAL_TOLERANCE = Degrees.of(1.0);
 }

@@ -11,7 +11,6 @@ import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.system.Notifier;
 import org.wpilib.system.RobotController;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryLoggable;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.TunableBoolean;
@@ -94,8 +93,6 @@ public class SwerveSubsystem extends SubsystemBase {
             DriverStationErrors.reportError("Failed to initialize PathPlanner", e.getStackTrace());
         }
 
-        Telemetry.log("Field", field);
-
         if (Robot.isSimulation()) {
             @SuppressWarnings("resource")
             Notifier simNotifier = new Notifier(() -> {
@@ -158,14 +155,9 @@ public class SwerveSubsystem extends SubsystemBase {
         return input.getAsDouble() * SwerveConstants.MAXIMUM_TRANSLATIONAL_VELOCITY.in(MetersPerSecond);
     }
 
-    public void driveRobotCentric(ChassisVelocities velocity) {
-        drivetrain.setControl(robotVelocityRequest.withVelocity(velocity));
-    }
-
-    public void driveFieldCentric(ChassisVelocities velocity) {
+    public void drive(ChassisVelocities velocity, boolean driverOriented) {
         drivetrain.setControl(
             fieldVelocityRequest
-                .withForwardPerspective(ForwardPerspectiveValue.OperatorPerspective)
                 .withVelocity(velocity)
         );
     }
@@ -175,13 +167,16 @@ public class SwerveSubsystem extends SubsystemBase {
     }
 
     public Command driveCommand(DoubleSupplier x, DoubleSupplier y, DoubleSupplier theta) {
-        return run(() -> {
-            drivetrain.setControl(
+        return run(() -> drivetrain.setControl(
             fieldCentricRequest
                 .withVelocityX(scaleTranslationalDutyCycle(x))
                 .withVelocityY(scaleTranslationalDutyCycle(y))
                 .withRotationalRate(theta.getAsDouble() * SwerveConstants.MAXIMUM_ANGULAR_VELOCITY.in(RadiansPerSecond))
-            );}).withName("Field Centric Drive");
+        )).withName("Field Centric Drive");
+    }
+
+    public Command resetHeadingCommand() {
+        return runOnce(drivetrain::seedFieldCentric).withName("Zero Gyroscope");
     }
 
     public Command aimCommand(Supplier<Pose2d> target, DoubleSupplier x, DoubleSupplier y) {
@@ -190,10 +185,6 @@ public class SwerveSubsystem extends SubsystemBase {
 
     public Command alignCommand(Supplier<Pose2d> target) {
         return new AlignPoseCommand(this, ledSubsystem, target).withName("Align Position");
-    }
-
-    public Command zeroGyroCommand() {
-        return runOnce(drivetrain::seedFieldCentric).withName("Zero Gyroscope");
     }
 
     @Override

@@ -45,13 +45,14 @@ public class RobotContainer {
             () -> -MathUtil.applyDeadband(driverController.getRightX(), DriverStationConstants.DRIVER_CONTROLLER_RIGHT_DEADBAND)
         ));
 
-        driverController.menu().onTrue(swerveSubsystem.zeroGyroCommand());
-        driverController.a().whileTrue(swerveSubsystem.alignCommand(VisionConstants.OUTPOST_POSE_SUPPLIER));
         driverController.rightTrigger().whileTrue(swerveSubsystem.aimCommand(
             VisionConstants.HUB_POSE_SUPPLIER,
             () -> -MathUtil.applyDeadband(driverController.getLeftY(), DriverStationConstants.DRIVER_CONTROLLER_LEFT_DEADBAND),
             () -> -MathUtil.applyDeadband(driverController.getLeftX(), DriverStationConstants.DRIVER_CONTROLLER_LEFT_DEADBAND)
         ));
+
+        driverController.menu().onTrue(swerveSubsystem.resetHeadingCommand());
+        driverController.a().whileTrue(swerveSubsystem.alignCommand(VisionConstants.OUTPOST_POSE_SUPPLIER));
     }
 
     private void configureAutonomous() {

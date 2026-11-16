@@ -56,7 +56,6 @@ public class SwerveSubsystem extends SubsystemBase {
     private final SwerveRequest.ApplyRobotVelocity robotVelocityRequest = new SwerveRequest.ApplyRobotVelocity();
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
 
-    @Logged(name = "Field")
     private final Field2d field = new Field2d();
 
     private final TunableBoolean useVision = Tunables.addBoolean("Use Vision", true);
@@ -92,6 +91,8 @@ public class SwerveSubsystem extends SubsystemBase {
         } catch (Exception e) {
             DriverStationErrors.reportError("Failed to initialize PathPlanner", e.getStackTrace());
         }
+
+        Tunables.publish("Field", field);
 
         if (Robot.isSimulation()) {
             @SuppressWarnings("resource")
@@ -159,6 +160,7 @@ public class SwerveSubsystem extends SubsystemBase {
         drivetrain.setControl(
             fieldVelocityRequest
                 .withVelocity(velocity)
+                .withForwardPerspective(ForwardPerspectiveValue.BlueAlliance)
         );
     }
 
@@ -180,11 +182,11 @@ public class SwerveSubsystem extends SubsystemBase {
     }
 
     public Command aimCommand(Supplier<Pose2d> target, DoubleSupplier x, DoubleSupplier y) {
-        return new AimPoseCommand(this, ledSubsystem, target, x, y).withName("Aim Position");
+        return new AimPoseCommand(this, target, x, y).alongWith(ledSubsystem.setAligningCommand()).withName("Aim Position");
     }
 
     public Command alignCommand(Supplier<Pose2d> target) {
-        return new AlignPoseCommand(this, ledSubsystem, target).withName("Align Position");
+        return new AlignPoseCommand(this, target).alongWith(ledSubsystem.setAligningCommand()).withName("Align Position");
     }
 
     @Override

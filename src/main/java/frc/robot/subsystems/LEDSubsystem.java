@@ -5,6 +5,8 @@ import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.led.LEDPattern;
 import org.wpilib.util.Color;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.constants.LEDConstants;
 import static org.wpilib.units.Units.Seconds;
@@ -26,8 +28,10 @@ public class LEDSubsystem extends SubsystemBase {
         led.setData(ledBuffer);
     }
 
-    public void setAligning(boolean aligning) {
-        this.aligning = aligning;
+    public Command setAligningCommand() {
+        return Commands.run(
+            () -> aligning = true
+        ).finallyDo(() -> aligning = false).withName("Set Aligning LEDs");
     }
 
     private void setPattern(LEDPattern pattern) {

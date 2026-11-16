@@ -9,7 +9,6 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.command2.Command;
 import frc.robot.constants.AimingConstants;
-import frc.robot.subsystems.LEDSubsystem;
 import frc.robot.subsystems.SwerveSubsystem;
 
 import static org.wpilib.units.Units.*;
@@ -22,20 +21,17 @@ public class AimPoseCommand extends Command {
     );
 
     private final SwerveSubsystem swerveSubsystem;
-    private final LEDSubsystem ledSubsystem;
     private final Supplier<Pose2d> target;
     private final DoubleSupplier x;
     private final DoubleSupplier y;
 
     public AimPoseCommand(
         SwerveSubsystem swerveSubsystem,
-        LEDSubsystem ledSubsystem,
         Supplier<Pose2d> target,
         DoubleSupplier x,
         DoubleSupplier y
     ) {
         this.swerveSubsystem = swerveSubsystem;
-        this.ledSubsystem = ledSubsystem;
         this.target = target;
         this.x = x;
         this.y = y;
@@ -48,7 +44,6 @@ public class AimPoseCommand extends Command {
     @Override
     public void initialize() {
         thetaController.reset();
-        ledSubsystem.setAligning(true);
     }
 
     @Override
@@ -76,6 +71,6 @@ public class AimPoseCommand extends Command {
 
     @Override
     public void end(boolean interrupted) {
-        ledSubsystem.setAligning(false);
+        swerveSubsystem.drive(new ChassisVelocities(0.0, 0.0, 0.0), false);
     }
 }

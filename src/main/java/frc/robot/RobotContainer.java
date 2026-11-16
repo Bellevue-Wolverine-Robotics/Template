@@ -6,8 +6,8 @@ package frc.robot;
 
 import org.wpilib.epilogue.Logged;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.button.CommandXboxController;
 
@@ -57,7 +57,7 @@ public class RobotContainer {
 
     private void configureAutonomous() {
         sendableChooser.addDefault("Default", new PathPlannerAuto("DEFAULT"));
-        Telemetry.log("Auto Chooser", sendableChooser);
+        Tunables.publish("Auto Chooser", sendableChooser);
     }
 
     public Command getAutonomousCommand() {

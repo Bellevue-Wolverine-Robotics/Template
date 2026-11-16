@@ -13,7 +13,6 @@ import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 
 import frc.robot.constants.AlignmentConstants;
-import frc.robot.subsystems.LEDSubsystem;
 import frc.robot.subsystems.SwerveSubsystem;
 
 import static org.wpilib.units.Units.*;
@@ -50,7 +49,6 @@ public class AlignPoseCommand extends Command {
 
     private final Timer timer = new Timer();
     private final SwerveSubsystem swerveSubsystem;
-    private final LEDSubsystem ledSubsystem;
     private final Supplier<Pose2d> target;
 
     private Pose2d startPosition;
@@ -61,11 +59,9 @@ public class AlignPoseCommand extends Command {
 
     public AlignPoseCommand(
         SwerveSubsystem swerveSubsystem,
-        LEDSubsystem ledSubsystem,
         Supplier<Pose2d> target
     ) {
         this.swerveSubsystem = swerveSubsystem;
-        this.ledSubsystem = ledSubsystem;
         this.target = target;
 
         xController.setTolerance(AlignmentConstants.TRANSLATIONAL_TOLERANCE.in(Meters));
@@ -88,9 +84,13 @@ public class AlignPoseCommand extends Command {
         direction = difference.getAngle().orElse(Rotation2d.ZERO);
 
         double totalDistance = difference.getNorm();
-        ChassisVelocities currentVelocity = swerveSubsystem.getVelocity();
+        ChassisVelocities currentVelocity = swerveSubsystem.getVelocity().toFieldRelative(startPosition.getRotation());
 
-        initialState = new TrapezoidProfile.State(0.0, 0.0);
+        initialState = new TrapezoidProfile.State(
+            0.0,
+            currentVelocity.vx * direction.getCos() + currentVelocity.vy * direction.getSin()
+        );
+
         finalState = new TrapezoidProfile.State(totalDistance, 0.0);
 
         thetaController.reset(
@@ -102,7 +102,6 @@ public class AlignPoseCommand extends Command {
         xController.reset();
         yController.reset();
         timer.restart();
-        ledSubsystem.setAligning(true);
     }
 
     @Override
@@ -128,7 +127,7 @@ public class AlignPoseCommand extends Command {
 
     @Override
     public void end(boolean interrupted) {
-        ledSubsystem.setAligning(false);
+        swerveSubsystem.drive(new ChassisVelocities(0.0, 0.0, 0.0), false);
     }
 
     @Override

@@ -9,6 +9,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfileSample;
 import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 
@@ -40,11 +41,13 @@ public class AlignPoseCommand extends Command {
         )
     );
 
-    private final TrapezoidProfile translationalProfile = new TrapezoidProfile(
-        new TrapezoidProfile.Constraints(
-            AlignmentConstants.MAXIMUM_TRANSLATIONAL_VELOCITY.in(MetersPerSecond),
-            AlignmentConstants.MAXIMUM_TRANSLATIONAL_ACCELERATION.in(MetersPerSecondPerSecond)
-        )
+    // Instead of profiling X and Y seperately, we profile the 1D velocity of the robot
+    // We shouldn't control Y and X axises seperately because the robot velocity is the combination of both
+    // We need to be able to control maximum velocity and maximum acceleration
+    // So, we find the magnitute and angle of the velocity vector and profile the total magnitute instead
+    private final TrapezoidProfile.Constraints translationalConstraints = new TrapezoidProfile.Constraints(
+        AlignmentConstants.MAXIMUM_TRANSLATIONAL_VELOCITY.in(MetersPerSecond),
+        AlignmentConstants.MAXIMUM_TRANSLATIONAL_ACCELERATION.in(MetersPerSecondPerSecond)
     );
 
     private final Timer timer = new Timer();
@@ -54,8 +57,7 @@ public class AlignPoseCommand extends Command {
     private Pose2d startPosition;
     private Pose2d endPosition;
     private Rotation2d direction;
-    private TrapezoidProfile.State initialState;
-    private TrapezoidProfile.State finalState;
+    private TrapezoidProfile translationalProfile;
 
     public AlignPoseCommand(
         SwerveSubsystem swerveSubsystem,
@@ -86,19 +88,24 @@ public class AlignPoseCommand extends Command {
         double totalDistance = difference.getNorm();
         ChassisVelocities currentVelocity = swerveSubsystem.getVelocity().toFieldRelative(startPosition.getRotation());
 
-        initialState = new TrapezoidProfile.State(
+        // Calculate the iniital velocity in the direction we are travelling
+        // This is the best I could do without including curves in the path
+        // And this command is already overengineered enough just driving straight
+        TrapezoidProfile.State currentState = new TrapezoidProfile.State(
             0.0,
             currentVelocity.vx * direction.getCos() + currentVelocity.vy * direction.getSin()
         );
 
-        finalState = new TrapezoidProfile.State(totalDistance, 0.0);
+        TrapezoidProfile.State goalState = new TrapezoidProfile.State(totalDistance, 0.0);
 
+        translationalProfile = TrapezoidProfile.generate(translationalConstraints, currentState, goalState);
+
+        // Prevent any sort of windup in the controllers
         thetaController.reset(
             swerveSubsystem.getPosition().getRotation().getRadians(),
             currentVelocity.omega
         );
 
-        
         xController.reset();
         yController.reset();
         timer.restart();
@@ -106,18 +113,21 @@ public class AlignPoseCommand extends Command {
 
     @Override
     public void execute() {
+        // Calculate the current state in the profile to get the target position
+        // Remember this is the 1D position along the straight line path from the initial to target poses
         Pose2d currentPosition = swerveSubsystem.getPosition();
-        TrapezoidProfile.State targetState = translationalProfile.calculate(timer.get(), initialState, finalState);
+        TrapezoidProfileSample sample = translationalProfile.sampleAt(timer.get());
 
+        // Use the angle and initial position to calculate the individual X and Y coordinates
         swerveSubsystem.drive(
             new ChassisVelocities(
                 xController.calculate(
                     currentPosition.getX(),
-                    startPosition.getX() + targetState.position * direction.getCos()
+                    startPosition.getX() + sample.position * direction.getCos()
                 ),
                 yController.calculate(
                     currentPosition.getY(),
-                    startPosition.getY() + targetState.position * direction.getSin()
+                    startPosition.getY() + sample.position * direction.getSin()
                 ),
                 thetaController.calculate(currentPosition.getRotation().getRadians(), endPosition.getRotation().getRadians())
             ),
@@ -133,7 +143,7 @@ public class AlignPoseCommand extends Command {
     @Override
     public boolean isFinished() {
         return (
-            timer.get() > translationalProfile.timeLeftUntil(initialState, finalState)
+            timer.get() > translationalProfile.duration()
             && xController.atSetpoint()
             && yController.atSetpoint()
             && thetaController.atGoal()

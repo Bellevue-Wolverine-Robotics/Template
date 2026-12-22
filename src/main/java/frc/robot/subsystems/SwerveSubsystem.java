@@ -160,7 +160,7 @@ public class SwerveSubsystem extends SubsystemBase {
         drivetrain.setControl(
             fieldVelocityRequest
                 .withVelocity(velocity)
-                .withForwardPerspective(ForwardPerspectiveValue.BlueAlliance)
+                .withForwardPerspective(ForwardPerspectiveValue.RedAlliance)
         );
     }
 
@@ -193,7 +193,7 @@ public class SwerveSubsystem extends SubsystemBase {
     public void periodic() {
         MatchState.getAlliance().ifPresent(
             allianceColor -> drivetrain.setOperatorForwardDirection(
-                allianceColor == Alliance.RED ? Rotation2d.fromDegrees(180.0) : Rotation2d.ZERO
+                allianceColor == Alliance.RED ? Rotation2d.ZERO : Rotation2d.fromDegrees(180.0)
             )
         );
 

@@ -43,6 +43,8 @@ public class AimPoseCommand extends Command {
 
     @Override
     public void initialize() {
+        // PIDController assumes you call the calculate method every cycle
+        // In this case, it hasn't been called in a while, so the derivative calculations break
         thetaController.reset();
     }
 

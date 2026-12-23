@@ -59,9 +59,9 @@ public class SwerveConstants {
     private static final ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = ClosedLoopOutputType.Voltage;
 
     // The type of motor used for the drive motor
-    private static final DriveMotorArrangement DRIVE_MOTOR_TYPE = DriveMotorArrangement.TalonFX_Integrated;
+    private static final DriveMotorArrangement DRIVE_MOTOR_TYPE = DriveMotorArrangement.TalonFX_Integrated_KrakenX60;
     // The type of motor used for the steer motor
-    private static final SteerMotorArrangement STEER_MOTOR_TYPE = SteerMotorArrangement.TalonFX_Integrated;
+    private static final SteerMotorArrangement STEER_MOTOR_TYPE = SteerMotorArrangement.TalonFX_Integrated_KrakenX44;
 
     // The remote sensor feedback type to use for the steer motors;
     // When not Pro-licensed, Fused*/Sync* automatically fall back to Remote*
@@ -117,10 +117,10 @@ public class SwerveConstants {
     private static final Voltage STEER_FRICTION_VOLTAGE = Volts.of(0.2);
     private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.2);
 
-    public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
+    public static final SwerveDrivetrainConstants<Pigeon2Configuration> DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants<Pigeon2Configuration>()
             .withNetwork(CAN_BUS)
-            .withPigeon2Id(PIGEON_ID)
-            .withPigeon2Configs(PIGEON_CONFIGS);
+            .withPigeonId(PIGEON_ID)
+            .withPigeonConfigs(PIGEON_CONFIGS);
 
     private static final SwerveModuleConstantsFactory<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> CONSTANT_CREATOR =
         new SwerveModuleConstantsFactory<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>()

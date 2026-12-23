@@ -23,6 +23,7 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -40,8 +41,8 @@ import frc.robot.constants.SwerveConstants;
 import static org.wpilib.units.Units.*;
 
 public class SwerveSubsystem extends SubsystemBase {
-    private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> drivetrain = new SwerveDrivetrain<>(
-        TalonFX::new, TalonFX::new, CANcoder::new,
+    private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon2> drivetrain = new SwerveDrivetrain<>(
+        TalonFX::new, TalonFX::new, CANcoder::new, Pigeon2::new,
         SwerveConstants.DRIVETRAIN_CONSTANTS,
         new SwerveModuleConstants[] {
             SwerveConstants.FRONT_LEFT_MODULE,
@@ -53,7 +54,6 @@ public class SwerveSubsystem extends SubsystemBase {
 
     private final SwerveRequest.FieldCentric fieldCentricRequest = new SwerveRequest.FieldCentric();
     private final SwerveRequest.ApplyFieldVelocity fieldVelocityRequest = new SwerveRequest.ApplyFieldVelocity();
-    private final SwerveRequest.ApplyRobotVelocity robotVelocityRequest = new SwerveRequest.ApplyRobotVelocity();
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
 
     private final Field2d field = new Field2d();
@@ -181,10 +181,12 @@ public class SwerveSubsystem extends SubsystemBase {
         return runOnce(drivetrain::seedFieldCentric).withName("Zero Gyroscope");
     }
 
+    @SuppressWarnings("resource")
     public Command aimCommand(Supplier<Pose2d> target, DoubleSupplier x, DoubleSupplier y) {
         return new AimPoseCommand(this, target, x, y).alongWith(ledSubsystem.setAligningCommand()).withName("Aim Position");
     }
 
+    @SuppressWarnings("resource")
     public Command alignCommand(Supplier<Pose2d> target) {
         return new AlignPoseCommand(this, target).alongWith(ledSubsystem.setAligningCommand()).withName("Align Position");
     }
@@ -192,9 +194,7 @@ public class SwerveSubsystem extends SubsystemBase {
     @Override
     public void periodic() {
         MatchState.getAlliance().ifPresent(
-            allianceColor -> drivetrain.setOperatorForwardDirection(
-                allianceColor == Alliance.RED ? Rotation2d.ZERO : Rotation2d.fromDegrees(180.0)
-            )
+            alliance -> drivetrain.setOperatorForwardDirection(alliance)
         );
 
         if (useVision.get()) {

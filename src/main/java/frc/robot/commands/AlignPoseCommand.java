@@ -124,11 +124,11 @@ public class AlignPoseCommand extends Command {
                 xController.calculate(
                     currentPosition.getX(),
                     startPosition.getX() + sample.position * direction.getCos()
-                ),
+                ) + sample.velocity * direction.getCos(),
                 yController.calculate(
                     currentPosition.getY(),
                     startPosition.getY() + sample.position * direction.getSin()
-                ),
+                ) + sample.velocity * direction.getSin(),
                 thetaController.calculate(currentPosition.getRotation().getRadians(), endPosition.getRotation().getRadians())
             ),
             false

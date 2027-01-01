@@ -26,12 +26,10 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.config.RobotConfig;
-import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 
 import frc.robot.Robot;
 import frc.robot.commands.AimPoseCommand;
@@ -69,29 +67,6 @@ public class SwerveSubsystem extends SubsystemBase {
 
         drivetrain.setStateStdDevs(SwerveConstants.STATE_STD_DEVS);
 
-        try {
-            RobotConfig config = RobotConfig.fromGUISettings();
-            AutoBuilder.configure(
-                this::getPosition,
-                drivetrain::resetPose,
-                this::getVelocity,
-                (velocity, feedforward) -> drivetrain.setControl(
-                    robotVelocityRequest.withVelocity(velocity.discretize(0.020))
-                        .withWheelForceFeedforwardsX(feedforward.robotRelativeForcesXNewtons())
-                        .withWheelForceFeedforwardsY(feedforward.robotRelativeForcesYNewtons())
-                ),
-                new PPHolonomicDriveController(
-                    SwerveConstants.PATHPLANNER_TRANSLATIONAL_PID,
-                    SwerveConstants.PATHPLANNER_ROTATIONAL_PID
-                ),
-                config,
-                () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
-                this
-            );
-        } catch (Exception e) {
-            DriverStationErrors.reportError("Failed to initialize PathPlanner", e.getStackTrace());
-        }
-
         Tunables.publish("Field", field);
 
         if (Robot.isSimulation()) {
@@ -115,12 +90,12 @@ public class SwerveSubsystem extends SubsystemBase {
         return drivetrain.getState().Velocity;
     }
 
-    @Logged(name = "Measured States")
+    @Logged(name = "Current States")
     public SwerveModuleVelocity[] getMeasuredStates() {
         return drivetrain.getState().ModuleVelocities;
     }
 
-    @Logged(name = "Target States")
+    @Logged(name = "Desired States")
     public SwerveModuleVelocity[] getTargetStates() {
         return drivetrain.getState().ModuleTargets;
     }
@@ -135,19 +110,11 @@ public class SwerveSubsystem extends SubsystemBase {
 
             @Override
             public void logTo(TelemetryTable table) {
-                table.log("Front Left Angle", drivetrain.getState().ModuleVelocities[0].angle.getRadians());
-                table.log("Front Left Velocity", drivetrain.getState().ModuleVelocities[0].velocity);
-
-                table.log("Front Right Angle", drivetrain.getState().ModuleVelocities[1].angle.getRadians());
-                table.log("Front Right Velocity", drivetrain.getState().ModuleVelocities[1].velocity);
-
-                table.log("Back Left Angle", drivetrain.getState().ModuleVelocities[2].angle.getRadians());
-                table.log("Back Left Velocity", drivetrain.getState().ModuleVelocities[2].velocity);
-
-                table.log("Back Right Angle", drivetrain.getState().ModuleVelocities[3].angle.getRadians());
-                table.log("Back Right Velocity", drivetrain.getState().ModuleVelocities[3].velocity);
-
-                table.log("Robot Angle", drivetrain.getState().Pose.getRotation().getRadians());
+                SwerveDriveState state = drivetrain.getState();
+                table.log("states/current", state.ModuleVelocities);
+                table.log("states/desired", state.ModuleTargets);
+                table.log("rotation", state.Pose.getRotation());
+                table.log("maxModuleVelocity", SwerveConstants.MAXIMUM_TRANSLATIONAL_VELOCITY);
             }
         };
     }

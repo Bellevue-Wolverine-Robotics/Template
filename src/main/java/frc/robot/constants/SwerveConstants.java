@@ -8,12 +8,12 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants.PigeonArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.ClosedLoopOutputType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerFeedbackType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement;
-import com.pathplanner.lib.config.PIDConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 
 import org.wpilib.math.linalg.Matrix;
@@ -33,9 +33,6 @@ public class SwerveConstants {
     public static final AngularVelocity MAXIMUM_ANGULAR_VELOCITY = RotationsPerSecond.of(1.0);
 
     public static final Matrix<N3, N1> STATE_STD_DEVS = VecBuilder.fill(0.1, 0.1, 0.1);
-
-    public static final PIDConstants PATHPLANNER_TRANSLATIONAL_PID = new PIDConstants(10.0, 0.0, 0.0);
-    public static final PIDConstants PATHPLANNER_ROTATIONAL_PID = new PIDConstants(7.0, 0.0, 0.0);
 
     // Both sets of gains need to be tuned to your individual robot.
 
@@ -61,7 +58,7 @@ public class SwerveConstants {
     // The type of motor used for the drive motor
     private static final DriveMotorArrangement DRIVE_MOTOR_TYPE = DriveMotorArrangement.TalonFX_Integrated_KrakenX60;
     // The type of motor used for the steer motor
-    private static final SteerMotorArrangement STEER_MOTOR_TYPE = SteerMotorArrangement.TalonFX_Integrated_KrakenX44;
+    private static final SteerMotorArrangement STEER_MOTOR_TYPE = SteerMotorArrangement.TalonFX_Integrated_KrakenX60;
 
     // The remote sensor feedback type to use for the steer motors;
     // When not Pro-licensed, Fused*/Sync* automatically fall back to Remote*
@@ -108,7 +105,7 @@ public class SwerveConstants {
     private static final boolean INVERT_LEFT_SIDE = false;
     private static final boolean INVERT_RIGHT_SIDE = true;
 
-    private static final int PIGEON_ID = 1;
+    private static final int PIGEON_ID = 13;
 
     // These are only used for simulation
     private static final MomentOfInertia STEER_INERTIA = KilogramSquareMeters.of(0.01);
@@ -118,6 +115,7 @@ public class SwerveConstants {
     private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.2);
 
     public static final SwerveDrivetrainConstants<Pigeon2Configuration> DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants<Pigeon2Configuration>()
+            .withPigeonType(PigeonArrangement.Pigeon2)
             .withNetwork(CAN_BUS)
             .withPigeonId(PIGEON_ID)
             .withPigeonConfigs(PIGEON_CONFIGS);

@@ -9,9 +9,8 @@ import org.wpilib.math.util.MathUtil;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandXboxController;
-
-import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import frc.robot.constants.DriverStationConstants;
 import frc.robot.constants.VisionConstants;
@@ -56,7 +55,7 @@ public class RobotContainer {
     }
 
     private void configureAutonomous() {
-        sendableChooser.addDefault("Default", new PathPlannerAuto("DEFAULT"));
+        sendableChooser.addDefault("Default", Commands.none());
         Tunables.publish("Auto Chooser", sendableChooser);
     }
 

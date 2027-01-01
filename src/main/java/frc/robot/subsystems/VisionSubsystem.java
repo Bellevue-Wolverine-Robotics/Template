@@ -139,7 +139,7 @@ public class VisionSubsystem extends SubsystemBase {
             }
             else if (count == 1) {
                 if (
-                    averageDistance < VisionConstants.SINGLE_TAG_DISTANCE_THRESHOLD.in(Meters)
+                    averageDistance > VisionConstants.SINGLE_TAG_DISTANCE_THRESHOLD.in(Meters)
                     || targets.get(0).getPoseAmbiguity() > VisionConstants.SINGLE_TAG_AMBIGUITY_THRESHOLD
                 ) {
                     return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
